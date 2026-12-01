@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c4441b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Heimtraining 12 Wochen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: knapp und sportlich, wie ein Trainer am Hallenrand
+   IDEA: die Trainingskarte an der Kellerwand, Sätze abhaken wie auf einem Spielberichtsbogen
+   PICTURE: die Einheit selbst: große Satzkästchen, Pausenuhr am unteren Rand
+   COLOUR and TYPE: Hallenboden-Orange als Fläche mit weißen Feldlinien, Tinte auf Weiß, Linienblau für Links; Barlow Condensed + Barlow
+   LAYOUT: Kopfband mit Woche und Tag-Reitern, darunter eine Spalte Übungskarten bis 760px */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4f0,#121110);--card:light-dark(#fff,#1c1a18);--ink:light-dark(#151412,#f2efe9);--mut:light-dark(#5c5750,#a9a39a);--line:light-dark(#e2ddd4,#33302b);--floor:#c4441b;--soft:light-dark(#fbe7dd,#3a2017);--acc:light-dark(#1747c9,#8aabff);--accink:light-dark(#fff,#0b1020)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+body.timing{padding-bottom:96px}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{font:inherit;cursor:pointer}
+.top{position:relative;overflow:hidden;background:var(--floor);color:#fff}
+.top::before,.top::after{content:"";position:absolute;border:3px solid rgba(255,255,255,.3);pointer-events:none}
+.top::before{right:-40px;top:-30px;width:280px;height:190px}
+.top::after{right:60px;top:-30px;width:0;height:190px;border-width:0 0 0 3px}
+.in{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:22px max(4vw,16px) 18px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.in p{margin:0 0 4px;font-weight:500;opacity:.92}
+h1{font-size:clamp(40px,8vw,52px)}
+.wk{display:flex;align-items:center;gap:10px;background:#9c3514;border-radius:999px;padding:4px}
+.wk button{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--floor);font:700 24px/1 "Barlow Condensed"}
+.wk button:disabled{opacity:.4;cursor:default}
+.wk div{min-width:96px;text-align:center;line-height:1.1}
+.wk b{display:block;font:700 22px/1 "Barlow Condensed"}
+.wk span{font-size:13px;opacity:.9}
+.tabs{position:relative;z-index:1;max-width:760px;margin:0 auto;display:flex;gap:4px;padding:0 max(4vw,16px);overflow-x:auto}
+.tab{flex:1 1 0;min-width:50px;min-height:54px;border:0;border-radius:12px 12px 0 0;background:rgba(255,255,255,.16);color:#fff;font:700 21px/1 "Barlow Condensed";padding:8px 10px}
+.tab small{display:block;font:500 12px/1.2 Barlow;opacity:.85;margin-top:2px}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.wrap{max-width:760px;margin:0 auto;padding:22px max(4vw,16px) 40px}
+.kick{margin:0 0 6px;color:var(--mut);font-weight:500}
+.head h2{font-size:clamp(32px,6vw,44px)}
+.lead{margin:8px 0 12px;max-width:62ch}
+.prog{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.pbar{flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.pbar span{display:block;height:100%;width:0;background:var(--floor);transition:width .3s}
+.prog small{white-space:nowrap;color:var(--mut);font-size:14px}
+.today{margin:0 0 10px;font-weight:600}
+.phase{background:var(--soft);border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:15px}
+.blk,.ex{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+.blk>summary,.blk>h3{font:700 22px/1.1 "Barlow Condensed";cursor:pointer;min-height:28px}
+.blk>h3{cursor:default}
+.grp{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--floor)}
+.exh{display:flex;gap:10px;align-items:center}
+.lbl{flex:none;font:700 16px/1 "Barlow Condensed";background:var(--ink);color:var(--bg);border-radius:7px;padding:5px 8px}
+.exh h3{font-size:26px}
+.dose{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.dose div{background:var(--bg);border-radius:10px;padding:7px 10px}
+.dose dt{font-size:13px;color:var(--mut)}
+.dose dd{margin:0;font-weight:600;line-height:1.3}
+.sets{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.box{width:52px;height:52px;border:2px solid var(--ink);border-radius:12px;background:transparent;color:var(--ink);font:700 20px/1 "Barlow Condensed"}
+.box[aria-pressed=true]{background:var(--floor);border-color:var(--floor);color:#fff}
+.tip{margin:12px 0 6px}
+.var{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px;font-size:15px}
+.var li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:6px}
+.var b{color:var(--mut);font-weight:600}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--acc);text-decoration:none;font-weight:600;font-size:15px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.sw{color:var(--ink)}
+.log span{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+input{width:100%;min-height:44px;font:16px Barlow,sans-serif;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.rows{list-style:none;margin:10px 0 0;padding:0}
+.rows li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.rows li div b{display:block;font-weight:600}
+.rows li div span{font-size:15px;color:var(--mut)}
+.tick{width:44px;height:44px;border:2px solid var(--ink);border-radius:10px;background:transparent;position:relative}
+.tick[aria-pressed=true]{background:var(--floor);border-color:var(--floor)}
+.tick[aria-pressed=true]::after{content:"";position:absolute;left:14px;top:7px;width:10px;height:20px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.mini{font-weight:600;font-size:14px;white-space:nowrap;text-decoration:none;min-height:44px;display:flex;align-items:center}
+.reset{color:var(--mut);margin-top:6px}
+.rules h2{font-size:clamp(32px,6vw,44px);margin-bottom:8px}
+.rules ul,.rules ol{margin:10px 0 0;padding-left:1.2em;display:grid;gap:8px}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td input{min-height:40px;padding:6px 10px}
+.small{font-size:14px;color:var(--mut)}
+footer{max-width:760px;margin:0 auto;padding:0 max(4vw,16px) 40px;font-size:13px;color:var(--mut)}
+.timer{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--ink);color:var(--bg);padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+.timer[hidden]{display:none}
+.timer .row{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.timer b{font:700 44px/1 "Barlow Condensed";font-variant-numeric:tabular-nums;min-width:3.2ch}
+.timer span{flex:1;font-size:15px;line-height:1.25}
+.timer button{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;font-weight:600}
+.timer.done{background:var(--floor);color:#fff}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.timer{animation:none}.pbar span{transition:none}}
+@media(max-width:600px){
+ .dose{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hw{display:none}.tabs{gap:3px}.tab{padding:8px 4px;font-size:19px}
+ .in{align-items:flex-start}
+ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}
+}
+
+.demo{margin:12px 0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;overflow:hidden}.demo summary{cursor:pointer;color:var(--acc);font-weight:600;min-height:32px}.demo img{display:block;width:100%;max-width:340px;margin:8px auto;background:white;border-radius:8px}.demo p{margin:6px 0;font-size:14px}.rows .demo{grid-column:2/-1;margin:0 0 8px}.var .demo{margin:4px 0}.demo iframe{width:100%;aspect-ratio:16/9;border:0}
+.backup-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.backup-actions button{min-height:44px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+ <div class="in">
+  <div><p>12 Wochen · Ergänzung zum Badminton</p><h1>Heimtraining</h1></div>
+  <div class="wk"><button id="wm" aria-label="Woche zurück">−</button><div><b id="wn">Woche 1</b><span id="wp">Einstieg</span></div><button id="wpl" aria-label="Woche vor">+</button></div>
+ </div>
+ <nav class="tabs" id="tabs" role="tablist" aria-label="Trainingstage"></nav>
+</header>
+<main class="wrap" id="view"></main>
+<footer>Animationen werden online aus dem ExerciseDB-Datensatz (Gym visual, via GitHub) geladen, sofern eine eindeutige Namensübereinstimmung vorliegt. Originalquellen: MuscleWiki und ExRx.net. Video-Links öffnen eine YouTube-Suche. Internetverbindung erforderlich. Häkchen und Notizen werden nur in diesem Browser gespeichert.</footer>
+<div class="timer" id="timer" hidden role="status" aria-live="polite"><div class="row"><b id="tT">0:00</b><span id="tL"></span><button id="tAdd">+15 s</button><button id="tStop">Stopp</button></div></div>
+
+<template id="rules">
+<section class="rules"><section class="blk"><h3>Datensicherung & App</h3><p>Dein Fortschritt bleibt auf diesem Gerät. Sichere ihn regelmäßig als JSON-Datei.</p><div class="backup-actions"><button class="btn pri" id="backupOut">Backup exportieren</button><button class="btn" id="backupIn">Backup importieren</button><button class="btn" id="persistData">Speicher schützen</button></div><input type="file" id="backupFile" accept=".json,application/json" hidden style="display:none"><p class="small" id="backupStatus" role="status"></p><p class="small">Installation: Browsermenü → App installieren / Zum Startbildschirm hinzufügen. Externe Animationen benötigen Internet.</p></section>
+ <h2>Regeln</h2>
+ <p class="lead">Im normalen Training endet jeder Satz mit 2 sauberen Wiederholungen in Reserve (RIR 2), nie mit Muskelversagen. Halteübungen beendest du, bevor die Haltung nachlässt.</p>
+ <section class="blk"><h3>So liest du die Karte</h3><ul>
+  <li><b>RIR</b> = Wiederholungen in Reserve: 4 = vier gingen noch, 2 = anstrengend, zwei gingen noch, 0 = keine saubere Wiederholung mehr.</li>
+  <li><b>Tempo</b> = Sekunden für ablassen – Pause unten – heben – Pause oben. 3-0-1-1: 3 s ablassen, sofort in 1 s heben, 1 s oben halten.</li>
+  <li><b>2a / 2b</b> = Supersatz: im Wechsel, Pause erst nach b.</li>
+  <li><b>Kästchen antippen</b> = Satz erledigt. Danach startet unten die Pausenuhr.</li>
+  <li><b>Woche</b> oben umstellen: In den Deload-Wochen 6 und 12 sind die Sätze schon reduziert, die Ergometerminuten passen sich an.</li>
+  <li><b>Einseitige Übungen</b>: links beginnen, rechts gleich viele Wiederholungen.</li>
+ </ul></section>
+ <section class="blk"><h3>Progression</h3><ol>
+  <li>Am unteren Ende des Wiederholungsbereichs beginnen und von Training zu Training Wiederholungen ergänzen.</li>
+  <li>Obergrenze in allen Sätzen sauber mit 2 Wdh. Reserve geschafft: Gewicht oder Schwierigkeit erhöhen, wieder unten im Bereich beginnen.</li>
+ </ol>
+ <table class="stack"><thead><tr><th>Übung</th><th>Steigerung</th></tr></thead><tbody>
+  <tr><td>Klimmzüge</td><td>+1–2 kg (Rucksack mit Wasserflaschen)</td></tr>
+  <tr><td>Liegestütze</td><td>+1–2 kg im Rucksack oder Füße leicht erhöhen</td></tr>
+  <tr><td>Langhantel</td><td>+1–2,5 kg; bei 20 kg erst Wiederholungen, dann schwerere Variante</td></tr>
+  <tr><td>Beinpresse</td><td>kleinste Gewichtsstufe</td></tr>
+  <tr><td>Außenrotation</td><td>+0,25–0,5 kg (mehr Wasser in die Flasche)</td></tr>
+  <tr><td>Einbeinige Übungen</td><td>erst Wiederholungen, dann Zusatzgewicht</td></tr>
+  <tr><td>Halteübungen</td><td>+5 s pro Satz</td></tr>
+  <tr><td>Mobility</td><td>etwas größerer, kontrollierter Bewegungsumfang</td></tr>
+ </tbody></table></section>
+ <section class="blk"><h3>Ausgleich zum Badminton</h3><ul>
+  <li>Schultern: Außenrotation und Y-T-W für beide Seiten gleich.</li>
+  <li>Sprunggelenk und Knie: Einbeinstand im Aufwärmen (Mi, Fr), Wadenheben, Copenhagen Plank, Seitausfallschritt.</li>
+  <li>Dienstag bewusst moderat, Sonntag nur Dehnen. Klettern ersetzt den Freitag.</li>
+  <li>Bei anhaltendem Leistungsabfall, ungewöhnlicher Müdigkeit oder Gelenkbeschwerden die Belastung reduzieren, egal was der Plan vorsieht.</li>
+ </ul></section>
+ <section class="blk"><h3>12-Wochen-Ablauf</h3>
+  <table class="stack"><thead><tr><th>Woche</th><th>Phase</th><th>RIR</th><th>Ergometer Di / Do / Fr</th></tr></thead><tbody>
+   <tr><td>1</td><td>Technik, Startgewichte, Tests</td><td>3</td><td>10 / 25 / 10 min</td></tr>
+   <tr><td>2</td><td>Eingewöhnung</td><td>3</td><td>10 / 25 / 10 min</td></tr>
+   <tr><td>3–5</td><td>Aufbau</td><td>2</td><td>10 / 30 / 10 min</td></tr>
+   <tr><td>6</td><td>Deload</td><td>4</td><td>10 / 25 / 10 min</td></tr>
+   <tr><td>7–9</td><td>Aufbau</td><td>2</td><td>10 / 35 / 10 min</td></tr>
+   <tr><td>10–11</td><td>Aufbau</td><td>1–2</td><td>12 / 35 / 12 min</td></tr>
+   <tr><td>12</td><td>Entlastung + Tests</td><td>–</td><td>10 / 25 / 10 min</td></tr>
+  </tbody></table>
+  <p class="small">Deload: 3 Sätze werden 2, 2 Sätze werden 1. Gewichte bleiben, Ausdauer locker, Mobility unverändert.</p></section>
+ <section class="blk"><h3>Tests</h3>
+  <p class="small">Woche 1 und 12, jeweils statt des ersten Satzes der Übung. Richtwerte sind Orientierung, keine Garantie.</p>
+  <table class="stack"><thead><tr><th>Test</th><th>Richtwert W12</th><th>Woche 1</th><th>Woche 12</th></tr></thead><tbody>
+   <tr><td>Klimmzüge max (Di)</td><td>8–10</td><td><input data-t="pu1" placeholder="6" aria-label="Klimmzüge Woche 1"></td><td><input data-t="pu12" aria-label="Klimmzüge Woche 12"></td></tr>
+   <tr><td>Liegestütze max (Di)</td><td>18–25</td><td><input data-t="ps1" placeholder="12" aria-label="Liegestütze Woche 1"></td><td><input data-t="ps12" aria-label="Liegestütze Woche 12"></td></tr>
+   <tr><td>Dead Hang max (Di)</td><td>20–40 % länger</td><td><input data-t="dh1" aria-label="Dead Hang Woche 1"></td><td><input data-t="dh12" aria-label="Dead Hang Woche 12"></td></tr>
+   <tr><td>Bulgarische Kniebeuge max pro Seite (Mi)</td><td>12 Wdh. mit Zusatzgewicht</td><td><input data-t="bs1" aria-label="Bulgarische Kniebeuge Woche 1"></td><td><input data-t="bs12" aria-label="Bulgarische Kniebeuge Woche 12"></td></tr>
+   <tr><td>Seitstütz max links (Do)</td><td>30–50 % länger</td><td><input data-t="sl1" aria-label="Seitstütz links Woche 1"></td><td><input data-t="sl12" aria-label="Seitstütz links Woche 12"></td></tr>
+   <tr><td>Seitstütz max rechts (Do)</td><td>30–50 % länger</td><td><input data-t="sr1" aria-label="Seitstütz rechts Woche 1"></td><td><input data-t="sr12" aria-label="Seitstütz rechts Woche 12"></td></tr>
+   <tr><td>Ergometer 20 min, Belastung 3–4 (Do)</td><td>mehr Watt bzw. Distanz</td><td><input data-t="er1" aria-label="Ergometer Woche 1"></td><td><input data-t="er12" aria-label="Ergometer Woche 12"></td></tr>
+   <tr><td>Sitzende Vorbeuge, Finger–Zehen (So)</td><td>mehr Bewegungsumfang</td><td><input data-t="vb1" aria-label="Vorbeuge Woche 1"></td><td><input data-t="vb12" aria-label="Vorbeuge Woche 12"></td></tr>
+  </tbody></table>
+  <p class="small">Der ausführliche Plan steht im <a href="https://claude.ai/artifact/HPQ5f1ud9HwM6db5rt7ZV7" target="_blank" rel="noopener">Dokument ↗</a>.</p>
+ </section>
+</section>
+</template>
+
+<script>
+{
+const MW='https://musclewiki.com/exercise/',MWX='https://musclewiki.com/exercises/';
+const EXRX='https://exrx.net/WeightExercises/Infraspinatus/DBLyingExternalRotation';
+const YT=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const WARM=[
+ {id:'w1',n:'Ergometer locker',d:'3 min'},
+ {id:'w2',n:"World's Greatest Stretch",d:'3 pro Seite',q:'worlds greatest stretch'},
+ {id:'w3',n:'Scapula-Liegestütze',d:'10 Wdh. · Arme gestreckt, nur Schulterblätter bewegen',q:'scapula push ups'},
+ {id:'w4',n:'Kniebeugen ohne Gewicht',d:'10 Wdh.',q:'bodyweight squat form'},
+ {id:'w5',n:'Knie-zur-Wand-Mobilisation',d:'8 pro Seite',q:'knee to wall ankle mobility'},
+ {id:'w6',n:'Einbeinstand',d:'2 × 30 s pro Seite · Knie leicht gebeugt, Fuß ganz am Boden. Leichter: Finger an der Wand. Schwerer: Augen zu oder auf gefalteter Matte',q:'single leg balance exercise ankle',only:['mi','fr']},
+ {id:'w7',n:'Vorbereitungssatz',d:'1 leichter Satz der ersten Kraftübung'}
+];
+const ERG=(id,l,tip)=>({id,l,n:'Ergometer',kind:'erg',tp:'gleichmäßig',st:'Belastung 3–4 von 10',q:'Ergometer Grundlagenausdauer',e:{t:'Weniger Widerstand'},h:{t:'Mehr Widerstand bei gleicher gefühlter Belastung'},tip});
+const PULL=(id,tip)=>({id,l:'1',n:'Klimmzüge',s:3,r:'3–5',p:150,tp:'2-0-1-1',st:'Körpergewicht',u:MW+'pull-ups',q:'pull up technique',e:{t:'Füße zur Unterstützung auf der Bank',q:'foot assisted pull ups'},h:{t:'+1–2 kg im Rucksack',u:MW+'weighted-pull-ups'},tip});
+const PUSH=(id,l,p,tip)=>({id,l,n:'Liegestütze',s:3,r:'6–12',p,tp:'2-1-1-0',st:'Körpergewicht',u:MW+'push-up',q:'push up technique',e:{t:'Hände auf der Bank',u:MW+'incline-push-up'},h:{t:'Füße erhöht',q:'decline push up'},tip});
+const HANG=(id,l,tip)=>({id,l,n:'Dead Hang',s:2,r:'20–40 s',p:90,tp:'halten',st:'Körpergewicht',hold:1,u:MW+'dead-hang',q:'active dead hang',e:{t:'Füße teilweise auf der Bank'},h:{t:'Handtuch-Hang',q:'towel hang grip training'},tip});
+
+const DAYS={
+di:{day:'Dienstag',h:'Oberkörper & Rumpf',dur:'ca. 50 min',lead:'Grundkraft, Zug- und Griffkraft, Schultergesundheit und Anti-Rotation. Bewusst moderat, weil Schulter und Unterarme vom Badminton vorbelastet sein können.',ex:[
+ PULL('a1','Erst Schulterblätter nach unten ziehen, dann ohne Schwung hoch. Kontrolliert ablassen, unten Arme ganz strecken.'),
+ PUSH('a2a','2a',0,'Rumpf und Po angespannt, Ellbogen schräg nach hinten.'),
+ {id:'a2b',l:'2b',n:'Langhantel-Rudern',s:3,r:'10–15',p:90,tp:'2-0-1-1',st:'10–15 kg',u:MW+'barbell-bent-over-row',q:'barbell bent over row form',e:{t:'Weniger Gewicht'},h:{t:'Mehr Gewicht oder oben länger halten'},tip:'Hüfte nach hinten, Rücken neutral, Stange zum Bauch ziehen.'},
+ {id:'a3',l:'3',n:'Shoulder Taps',s:2,r:'8–12 pro Seite',p:60,tp:'langsam',st:'Füße schulterbreit',u:MW+'core-stability-4-crosslateral-limb-raise-push-up-position',q:'plank shoulder taps',e:{t:'Hände auf der Bank',q:'incline shoulder taps'},h:{t:'Füße enger zusammen'},tip:'Abwechselnd die gegenüberliegende Schulter berühren, ohne die Hüfte zu verdrehen.'},
+ HANG('a4','4','Schultern leicht aktiv, nicht ruckartig in die Schulter fallen lassen.'),
+ {id:'a5',l:'5',n:'Außenrotation seitlich liegend',s:2,r:'12–15 pro Seite',p:30,tp:'2-0-2-1',st:'0,5–1 kg (kleine Wasserflasche)',u:EXRX,ul:'ExRx',q:'side lying external rotation',e:{t:'Ohne Gewicht'},h:{t:'Flasche mit mehr Wasser'},tip:'Ellbogen bleibt am Körper, nur der Oberarm rotiert. Beide Seiten gleich.'},
+ ERG('a6','6','Gleichmäßig fahren, ohne außer Atem zu kommen.')
+],mob:{m:'5 min',items:[
+ {id:'ma1',n:'Brustdehnung im Türrahmen',d:'30 s pro Seite',u:MWX+'chest/stretches'},
+ {id:'ma2',n:'Lat-Dehnung an der Bank',d:'45 s',q:'kneeling lat stretch bench'},
+ {id:'ma3',n:'Open Book',d:'6 pro Seite',q:'open book stretch thoracic'},
+ {id:'ma4',n:'Unterarmbeuger und -strecker dehnen',d:'je 20 s pro Arm',u:MWX+'forearms/stretches'}]}},
+mi:{day:'Mittwoch',h:'Beine & Gelenkstabilität',dur:'ca. 50 min',lead:'Grundkraft, einbeinige Stabilität, hintere Kette sowie Knie und Sprunggelenk. Im Aufwärmen kommt der Einbeinstand dazu.',ex:[
+ {id:'b1',l:'1',n:'Beinpresse',s:3,r:'8–12',p:120,tp:'3-0-1-0',st:'ca. 30–40 kg',u:MW+'machine-leg-press',q:'leg press form',e:{t:'Weniger Gewicht'},h:{t:'Mehr Gewicht, später einbeinig',u:MW+'machine-single-leg-leg-press'},tip:'Knie folgen der Fußrichtung, das Becken bleibt am Polster.'},
+ {id:'b2',l:'2',n:'Bulgarische Kniebeuge',s:3,r:'8–12 pro Seite',p:90,tp:'3-0-1-0',st:'Körpergewicht',u:MW+'bulgarian-split-squat',q:'bulgarian split squat form',e:{t:'Split Squat, beide Füße am Boden',q:'split squat bodyweight'},h:{t:'Kurzhanteln oder Rucksack',u:MW+'dumbbell-bulgarian-split-squat'},tip:'Hinterer Fuß auf der Bank; das vordere Bein macht den Großteil der Arbeit.'},
+ {id:'b3',l:'3',n:'Rumänisches Kreuzheben (Langhantel)',s:3,r:'10–15',p:90,tp:'3-1-1-0',st:'10–15 kg',u:MW+'barbell-romanian-deadlift',q:'romanian deadlift form',e:{t:'Unbeladene Stange'},h:{t:'Kickstand-Variante, später einbeinig',u:MW+'single-legged-romanian-deadlifts'},tip:'Hüfte nach hinten schieben, Rücken neutral, Stange nah an den Beinen.'},
+ {id:'b4',l:'4',n:'Wadenheben einbeinig',s:2,r:'12–20 pro Seite',p:60,tp:'2-1-1-1',st:'Körpergewicht',u:MW+'bodyweight-single-leg-calf-raise',q:'single leg calf raise',e:{t:'Beidbeinig',u:MW+'calf-raises'},h:{t:'5-kg-Kurzhantel in der Hand',u:MW+'dumbbell-single-leg-calf-raise'},tip:'Satz 1 mit gestrecktem, Satz 2 mit leicht gebeugtem Knie. Ferse ganz absenken, kontrolliert heben, nicht federn.'},
+ {id:'b5',l:'5',n:'Copenhagen Plank',s:2,r:'15–30 s pro Seite',p:60,tp:'halten',st:'kurzer Hebel (Knie auf der Bank)',hold:1,q:'copenhagen plank short lever',e:{t:'Unteres Knie zusätzlich abstützen'},h:{t:'Fuß statt Knie auf der Bank',q:'copenhagen plank long lever'},tip:'Oberes Knie auf der Bank, Hüfte hoch, Körper gerade. Trainiert Adduktoren und seitlichen Rumpf.'}
+],mob:{m:'6 min',items:[
+ {id:'mb1',n:'90/90-Hüftwechsel',d:'8 Wdh.',q:'90 90 hip switch'},
+ {id:'mb2',n:'Hüftbeugerdehnung',d:'45 s pro Seite',q:'kneeling hip flexor stretch'},
+ {id:'mb3',n:'Tiefe Hocke halten',d:'60 s',q:'deep squat hold'},
+ {id:'mb4',n:'Wadendehnung',d:'30 s pro Seite',q:'wall calf stretch'}]}},
+do:{day:'Donnerstag',h:'Grundlagenausdauer & Stabilität',dur:'45–55 min',lead:'Lockere, gleichmäßige Ausdauer als Ergänzung zum Badminton, dazu Rumpf und Schulterblätter. Kein eigenes Aufwärmen: Die ersten 5 Minuten auf dem Ergometer fährst du sehr locker.',nowarm:1,ex:[
+ {id:'c1',l:'1',n:'Fahrradergometer',kind:'erg',day:'do',tp:'gleichmäßig',st:'Belastung 3–4 von 10',q:'Ergometer Grundlagenausdauer',e:{t:'Weniger Widerstand'},h:{t:'Mehr Widerstand bei gleicher gefühlter Belastung'},tip:'Sprechtest statt Puls: ganze Sätze möglich, Trittfrequenz etwa 70–90, danach könntest du weiterfahren. Keine Sprints, keine Intervalle.'},
+ {id:'c2',l:'2',n:'Dead Bug',s:3,r:'6–10 pro Seite',p:45,tp:'3-0-1-0',st:'Körpergewicht',u:MW+'dead-bug',q:'dead bug exercise',e:{t:'Nur die Beine bewegen, Knie angewinkelt'},h:{t:'Beine weiter ausstrecken'},tip:'Rippen und Becken stabil, der untere Rücken bleibt am Boden.'},
+ {id:'c3',l:'3',n:'Seitstütz',s:2,r:'20–40 s pro Seite',p:45,tp:'halten',st:'gestreckte Beine',hold:1,u:MW+'elbow-side-plank',q:'side plank form',e:{t:'Knie am Boden',q:'side plank on knees'},h:{t:'Oberes Bein anheben',q:'side plank leg raise hold'},tip:'Ellbogen unter der Schulter, Hüfte nicht absinken lassen.'},
+ {id:'c4',l:'4',n:'Y-T-W auf der Bank',s:2,r:'5 je Buchstabe',p:60,tp:'oben 2 s halten',st:'ohne Gewicht',u:MW+'ys',q:'prone YTW raises',e:{t:'Weniger Wiederholungen'},h:{t:'0,25–0,5-l-Flaschen in den Händen'},tip:'Arme kontrolliert in die Buchstabenposition führen, nicht ins Hohlkreuz ausweichen. Die Animation zeigt das Y; T und W zeigt das Video.'}
+],mob:{m:'6 min',items:[
+ {id:'mc1',n:'Cross-Body-Dehnung',d:'30 s pro Seite',u:MWX+'shoulders/stretches'},
+ {id:'mc2',n:'Wall Slides',d:'10 Wdh. · Arme an der Wand hochschieben',q:'wall slides shoulder mobility'},
+ {id:'mc3',n:'Thread the Needle',d:'6 pro Seite',q:'thread the needle stretch'},
+ {id:'mc4',n:'Kind-Position mit Seitneigung',d:'30 s pro Seite',q:'child pose side bend stretch'}]}},
+fr:{day:'Freitag',h:'Ganzkörper & Kletterkraft',dur:'ca. 55 min',lead:'Relative Kraft, Kletterkraft, Schulterstabilität, seitliche Beinkraft und Griff. Klimmzüge und Liegestütze wie am Dienstag, im Aufwärmen der Einbeinstand. Klettern ersetzt diese Einheit.',ex:[
+ PULL('d1','Wie am Dienstag: ohne Schwung ziehen, kontrolliert ablassen.'),
+ PUSH('d2','2',90,'Bauch und Po anspannen, Körper gerade.'),
+ {id:'d3a',l:'3a',n:'Pike-Liegestütze',s:2,r:'5–10',p:0,tp:'2-0-1-0',st:'Füße am Boden',u:MW+'bodyweight-pike-press',q:'pike push up form',e:{t:'Hände erhöht auf der Bank',q:'incline pike push up'},h:{t:'Füße erhöht auf der Bank',u:MW+'elevated-pike-press'},tip:'Hüfte hoch, Kopf zwischen bzw. leicht vor die Hände absenken.'},
+ HANG('d3b','3b','Gleichmäßig greifen, kontrolliert hängen.'),
+ {id:'d4',l:'4',n:'Seitausfallschritt',s:3,r:'8–12 pro Seite',p:90,tp:'2-1-1-0',st:'Körpergewicht',u:MW+'lateral-lunge',q:'lateral lunge form',e:{t:'Kleinerer Schritt'},h:{t:'5-kg-Kurzhantel vor der Brust',u:MW+'dumbbell-goblet-lateral-lunge'},tip:'Hüfte nach hinten schieben, das gestreckte Bein bleibt mit ganzem Fuß am Boden.'},
+ ERG('d5','5','Gleichmäßige, moderate Belastung.')
+],mob:{m:'5 min',items:[
+ {id:'md1',n:'Hintere Oberschenkeldehnung',d:'45 s pro Seite',u:MWX+'hamstrings/stretches'},
+ {id:'md2',n:'Adduktorendehnung',d:'30 s pro Seite',q:'standing adductor stretch'},
+ {id:'md3',n:'Lat-Dehnung',d:'45 s',u:MWX+'lats/stretches'},
+ {id:'md4',n:'Unterarmdehnung',d:'30 s pro Seite',u:MWX+'forearms/stretches'}]}},
+so:{day:'Sonntag',h:'Flexibilität & Mobilität',dur:'ca. 30 min',lead:'Nur Dehnen. Deutliches, angenehmes Ziehen, kein Wippen; 10–15 s Pause oder direkt die Seite wechseln. Leichter = weniger Umfang, schwerer = etwas mehr oder 15 s länger.',items:[
+ {id:'e1',n:'Ergometer oder Laufband',d:'5 min · Aufwärmen'},
+ {id:'e2',n:'Schulter- und Hüftkreisen',d:'3 langsame Kreise je Richtung und Seite',q:'hip CARs shoulder CARs'},
+ {id:'e3',n:'90/90-Sitz mit Vorbeuge',d:'2 × 45 s pro Seite · Hüftrotation',q:'90 90 hip stretch'},
+ {id:'e4',n:'Couch Stretch',d:'2 × 45 s pro Seite · Hüftbeuger',q:'couch stretch'},
+ {id:'e5',n:'Frosch-Dehnung',d:'2 × 45 s · Adduktoren',q:'frog stretch adductors'},
+ {id:'e6',n:'Sitzende Vorbeuge',d:'2 × 45 s · hintere Kette',q:'seated forward fold hamstring stretch'},
+ {id:'e7',n:'Wadendehnung',d:'2 × 30 s pro Seite',q:'wall calf stretch'},
+ {id:'e8',n:'Open Book',d:'8 pro Seite · Brustwirbelsäule',q:'open book stretch thoracic'},
+ {id:'e9',n:'Lat-Dehnung an der Bank',d:'2 × 45 s',q:'kneeling lat stretch bench'},
+ {id:'e10',n:'Brustdehnung im Türrahmen',d:'2 × 30 s pro Seite',u:MWX+'chest/stretches'},
+ {id:'e11',n:'Unterarmdehnung',d:'30 s je Richtung und Arm',u:MWX+'forearms/stretches'},
+ {id:'e12',n:'Entspannte Bauchatmung',d:'2 min'}]}
+};
+const TABS=[['di','Di','Oberkörper'],['mi','Mi','Beine'],['do','Do','Ausdauer'],['fr','Fr','Ganzkörper'],['so','So','Dehnen'],['regeln','Regeln','']];
+const TEST={di:'Test: Klimmzüge, Liegestütze und Dead Hang max, jeweils statt des ersten Satzes.',mi:'Test: Bulgarische Kniebeuge max pro Seite statt des ersten Satzes.',do:'Test: 20 min Ergometer bei Belastung 3–4 (Watt oder Distanz notieren), Seitstütz max links und rechts statt des ersten Satzes.',fr:'',so:'Test: Sitzende Vorbeuge, Abstand Finger–Zehen messen.'};
+
+let S={w:1,c:{},n:{},t:{}};
+const KEY='heimtraining-v2';
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&typeof r==='object')S={w:Number(r.w)||1,c:r.c||{},n:r.n||{},t:r.t||{}}}catch(e){}
+if(!(S.w>=1&&S.w<=12))S.w=1;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const ph=w=>{
+ if(w===1)return{n:'Technik & Tests',rir:'RIR 3',dl:false,txt:'Startgewichte prüfen, Technik sauber.'};
+ if(w===2)return{n:'Eingewöhnung',rir:'RIR 3',dl:false,txt:'Technik festigen, Startgewichte bei Bedarf anpassen.'};
+ if(w===6)return{n:'Deload',rir:'RIR 4',dl:true,txt:'Sätze sind schon reduziert (3 → 2, 2 → 1). Gewichte bleiben, Ausdauer locker, Mobility unverändert.'};
+ if(w===12)return{n:'Entlastung + Tests',rir:'weniger Volumen',dl:true,txt:'Sätze sind reduziert. Testergebnisse unter „Regeln“ eintragen.'};
+ if(w<=5)return{n:'Aufbau',rir:'RIR 2',dl:false,txt:'Progression: Obergrenze in allen Sätzen geschafft, dann Gewicht oder Schwierigkeit erhöhen.'};
+ if(w<=9)return{n:'Aufbau',rir:'RIR 2',dl:false,txt:'Ergometer am Donnerstag jetzt 35 min.'};
+ return{n:'Aufbau',rir:'RIR 1–2',dl:false,txt:'Ergometer am Dienstag und Freitag jetzt 12 min.'};
+};
+const ergMin=(w,day)=>day==='do'?(w<=2?25:w<=5?30:w===6?25:w<=11?35:25):(w===10||w===11?12:10);
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const pTxt=s=>s>=60?mmss(s)+' min':s+' s';
+const grpOf=(ex,d)=>{const k=ex.l.replace(/[a-z]$/,'');return d.ex.filter(e=>e.l.replace(/[a-z]$/,'')===k)};
+function dose(ex,w){
+ if(ex.kind==='erg')return{n:1,s:ergMin(w,ex.day)+' min'};
+ const n=ph(w).dl?Math.max(1,ex.s-1):ex.s;
+ return{n,s:n+' × '+ex.r};
+}
+const ext=(u,label)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${label}</a>`;
+
+const aliases={
+'pull up technique':['pull-up','pull up'], 'push up technique':['push-up','push up'], 'active dead hang':['dead hang','active hang'], 'barbell bent over row form':['barbell bent over row'], 'plank shoulder taps':['shoulder tap','plank shoulder tap','push-up to shoulder tap'], 'side lying external rotation':['dumbbell lying external rotation','dumbbell side lying external rotation'], 'leg press form':['sled 45 degrees leg press','lever seated leg press'], 'bulgarian split squat form':['bulgarian split squat','bodyweight bulgarian split squat','single leg split squat'], 'romanian deadlift form':['barbell romanian deadlift'], 'single leg calf raise':['standing single leg calf raise','single leg calf raise'], 'copenhagen plank short lever':['short lever copenhagen plank','copenhagen plank on knee'], 'dead bug exercise':['dead bug'], 'side plank form':['side plank','side bridge'], 'pike push up form':['pike push-up','pike push up'], 'lateral lunge form':['side lunge','lateral lunge'], 'bodyweight squat form':['bodyweight squat','body weight squat'], 'scapula push ups':['scapula push-up','scapular push-up'], 'worlds greatest stretch':["world's greatest stretch"], 'knee to wall ankle mobility':['knee to wall ankle stretch'], 'single leg balance exercise ankle':['single leg balance','single leg stand'], 'open book stretch thoracic':['open book stretch'], 'kneeling lat stretch bench':['kneeling bench lat stretch'], '90 90 hip switch':['90/90 hip switch'], 'kneeling hip flexor stretch':['kneeling hip flexor stretch'], 'deep squat hold':['deep squat hold'], 'wall calf stretch':['standing calf stretch','wall calf stretch'], 'wall slides shoulder mobility':['wall slide','wall slides'], 'thread the needle stretch':['thread the needle stretch'], 'child pose side bend stretch':['side bending child pose'], 'standing adductor stretch':['standing adductor stretch'], '90 90 hip stretch':['90/90 hip stretch'], 'couch stretch':['couch stretch'], 'frog stretch adductors':['frog stretch','frog pose'], 'seated forward fold hamstring stretch':['seated forward bend','seated hamstring stretch'], 'foot assisted pull ups':['foot assisted pull-up'], 'decline push up':['decline push-up'], 'incline shoulder taps':['incline shoulder tap'], 'split squat bodyweight':['bodyweight split squat'], 'copenhagen plank long lever':['long lever copenhagen plank'], 'side plank on knees':['kneeling side plank'], 'side plank leg raise hold':['side plank leg lift'], 'incline pike push up':['incline pike push-up'], 'towel hang grip training':['towel hang']};
+const norm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const base='https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/';
+let dataset;
+function getData(){return dataset||(dataset=fetch(base+'data/exercises.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(x=>Array.isArray(x)?x:(x.exercises||x.data||[])).catch(e=>{dataset=null;throw e}));}
+function demo(it,opened=false){if(!it.u&&!it.q)return '';const q=it.q||it.u.split('/').pop().replace(/-/g,' ');const names=aliases[q]||[q];return `<details class="demo" ${opened?'open':''} data-names="${esc(JSON.stringify(names))}"><summary>Übungsdemonstration</summary><div class="demo-body" aria-live="polite"><p>Animation wird bei Bedarf geladen.</p></div><p>${it.u?ext(it.u,'Originalquelle ↗')+' · ':''}${ext(YT(q),'Passendes Video suchen ↗')}</p></details>`;}
+async function loadDemo(el){if(el.dataset.loaded)return;el.dataset.loaded='1';const box=el.querySelector('.demo-body');box.textContent='Animation wird gesucht …';try{const data=await getData();const names=JSON.parse(el.dataset.names);let match;for(const n of names){match=data.find(x=>norm(typeof x.name==='string'?x.name:x.name?.en)===norm(n));if(match)break;}if(!match){box.textContent='Keine eindeutig passende Animation gefunden. Bitte die Originalquelle oder Videosuche nutzen.';return;}let url=match.gif_url||match.gifUrl||match.video||match.animation; if(typeof url!=='string')throw Error();if(!/^https:\/\//.test(url))url=base+url.replace(/^\.\//,'').replace(/^\//,'');const img=document.createElement('img');img.alt='Übungsanimation: '+(typeof match.name==='string'?match.name:match.name?.en||names[0]);img.referrerPolicy='no-referrer';img.onerror=()=>{box.textContent='Animation konnte nicht geladen werden. Bitte Originalquelle oder Videosuche nutzen.'};img.src=url;box.replaceChildren(img);const label=document.createElement('p');label.textContent='ExerciseDB / Gym visual · '+img.alt.replace('Übungsanimation: ','');box.append(label);}catch(e){box.textContent='Mediendatenbank nicht erreichbar. Internetverbindung prüfen oder Originalquelle öffnen.';delete el.dataset.loaded;}}
+document.addEventListener('toggle',e=>{if(e.target.matches?.('.demo')&&e.target.open)loadDemo(e.target)},true);
+
+function varLi(lbl,v){
+ if(!v)return'';
+ const a=v.u?ext(v.u,'ansehen ↗'):v.q?ext(YT(v.q),'Video ↗'):'';
+ return `<li><b>${lbl}</b><span>${esc(v.t)} ${a}${demo(v)}</span></li>`;
+}
+function card(ex,d,w){
+ const D=dose(ex,w),g=grpOf(ex,d),last=g[g.length-1],inG=g.length>1&&!ex.kind;
+ const rest=ex.kind?0:(inG&&ex!==last?0:ex.p);
+ const pause=ex.kind?'–':(inG&&ex!==last?'direkt weiter':(ex.p?pTxt(ex.p):'–'));
+ const gnote=inG&&ex===g[0]?`<p class="grp">Supersatz ${g[0].l}–${last.l}: im Wechsel, Pause erst nach ${last.l}</p>`:'';
+ let boxes='';
+ for(let i=0;i<D.n;i++){const k=`${w}:${ex.id}:${i}`;boxes+=`<button class="box" data-k="${k}" data-r="${rest}" data-nm="${esc(ex.n)}" aria-pressed="${!!S.c[k]}" aria-label="${esc(ex.n)}, ${ex.kind?'erledigt':'Satz '+(i+1)}">${ex.kind?'✓':i+1}</button>`}
+ const hold=ex.hold?`<button class="btn sw" data-hold="${esc(ex.n)}">Stoppuhr</button>`:'';
+ const prev=S.n[`${w-1}:${ex.id}`],cur=S.n[`${w}:${ex.id}`]||'';
+ const links=(ex.u?`<a class="btn pri" href="${esc(ex.u)}" target="_blank" rel="noopener">Animation bei ${ex.ul||'MuscleWiki'} ↗</a>`:'')+`<a class="btn" href="${esc(YT(ex.q||ex.n))}" target="_blank" rel="noopener">${ex.u?'YouTube ↗':'Video suchen ↗'}</a>`;
+ const ph_=ex.kind?'z. B. 95 W · 9,8 km':'z. B. 12 kg · 12/12/11';
+ const log=`<label class="log"><span>${ex.kind?'Notiz: Widerstand, Watt oder Distanz':'Notiz: Gewicht/Stufe · Wdh.'}</span><input data-n="${w}:${ex.id}" value="${esc(cur)}" placeholder="${esc(prev?'Letzte Woche: '+prev:ph_)}" autocomplete="off"></label>`;
+ return `<article class="ex">${gnote}<div class="exh"><span class="lbl">${ex.l}</span><h3>${esc(ex.n)}</h3></div>${demo(ex,true)}
+<dl class="dose"><div><dt>${ex.kind?'Dauer':'Sätze × Wdh.'}</dt><dd>${esc(D.s)}</dd></div><div><dt>Pause</dt><dd>${pause}</dd></div><div><dt>Tempo</dt><dd>${esc(ex.tp)}</dd></div><div><dt>Start</dt><dd>${esc(ex.st)}</dd></div></dl>
+<div class="sets">${boxes}${hold}</div><p class="tip">${esc(ex.tip)}</p><ul class="var">${varLi('Leichter',ex.e)}${varLi('Schwerer',ex.h)}</ul><div class="links">${links}</div>${log}</article>`;
+}
+function rows(items,pre,w){
+ return items.map(it=>{
+  const k=`${w}:${pre}${it.id}`,href=it.u||(it.q?YT(it.q):'');
+  return `<li><button class="tick" data-k="${k}" data-r="0" aria-pressed="${!!S.c[k]}" aria-label="${esc(it.n)} erledigt"></button><div><b>${esc(it.n)}</b><span>${esc(it.d)}</span></div>${href?`<a class="mini" href="${esc(href)}" target="_blank" rel="noopener">${it.u?'Ansehen':'Video'} ↗</a>`:'<span></span>'}${demo(it)}</li>`;
+ }).join('');
+}
+
+const view=document.getElementById('view'),tabs=document.getElementById('tabs');
+const wn=document.getElementById('wn'),wp=document.getElementById('wp'),wm=document.getElementById('wm'),wpl=document.getElementById('wpl');
+const DEF={0:'so',1:'di',2:'di',3:'mi',4:'do',5:'fr',6:'so'};
+let cur='di';
+
+function todayMsg(id){
+ const dow=new Date().getDay();
+ if(dow===1&&id==='di')return'Heute ist Badminton. Das hier ist deine nächste Einheit.';
+ if(dow===6&&id==='so')return'Heute ist Ruhetag. Das hier ist deine Einheit für Sonntag.';
+ return'';
+}
+function upd(){
+ const all=view.querySelectorAll('.box,.tick'),done=view.querySelectorAll('.box[aria-pressed=true],.tick[aria-pressed=true]').length;
+ const f=document.getElementById('pf'),t=document.getElementById('pt');
+ if(f)f.style.width=(all.length?done/all.length*100:0)+'%';
+ if(t)t.textContent=done+' von '+all.length+' erledigt';
+}
+function renderDay(id){
+ const d=DAYS[id],w=S.w,P=ph(w),msg=todayMsg(id),test=(w===1||w===12)&&TEST[id]?'<br><b>'+TEST[id]+'</b>':'';
+ let h=`<section class="head"><p class="kick">${d.day} · ${d.dur}</p><h2>${d.h}</h2><p class="lead">${d.lead}</p><div class="prog"><div class="pbar"><span id="pf"></span></div><small id="pt"></small></div></section>`;
+ if(msg)h+=`<p class="today">${msg}</p>`;
+ h+=`<div class="phase"><b>Woche ${w} · ${P.n}</b> · ${P.rir}<br>${P.txt}${test}</div>`;
+ if(id==='so')h+=`<section class="blk"><h3>Dehnfolge</h3><ol class="rows">${rows(d.items,'',w)}</ol></section>`;
+ else{
+  if(!d.nowarm)h+=`<details class="blk" open><summary>Aufwärmen · ${id==='di'?'7–9':'8–10'} min</summary><ol class="rows">${rows(WARM.filter(it=>!it.only||it.only.includes(id)),id+':',w)}</ol></details>`;
+  h+=d.ex.map(ex=>card(ex,d,w)).join('');
+  h+=`<section class="blk"><h3>Mobility · ${d.mob.m}</h3><ol class="rows">${rows(d.mob.items,'',w)}</ol></section>`;
+ }
+ h+=`<button class="btn reset" id="rst">Häkchen dieser Einheit (Woche ${w}) zurücksetzen</button>`;
+ view.innerHTML=h;upd();view.querySelectorAll('.demo[open]').forEach(loadDemo);
+}
+
+function backupSetup(){
+ const status=document.getElementById('backupStatus'), file=document.getElementById('backupFile');
+ const say=t=>status.textContent=t;
+ document.getElementById('backupOut').onclick=()=>{
+  const blob=new Blob([JSON.stringify({format:'heimtraining-backup',version:1,data:S},null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='heimtraining-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);say('Backup zum Download bereitgestellt.');
+ };
+ document.getElementById('backupIn').onclick=()=>file.click();
+ file.onchange=async()=>{try{
+  if(!file.files[0])return;if(file.files[0].size>2000000)throw Error('Datei zu groß');
+  const b=JSON.parse(await file.files[0].text()),r=b.data;
+  if(b.format!=='heimtraining-backup'||b.version!==1||!r||!Number.isInteger(r.w)||r.w<1||r.w>12)throw Error('Ungültiges Backup');
+  const clean=(o,check)=>{if(!o||typeof o!=='object'||Array.isArray(o))throw Error('Ungültige Daten');return Object.fromEntries(Object.entries(o).filter(([k,v])=>k.length<100&& !['__proto__','constructor','prototype'].includes(k)&&check(v)))};
+  const next={w:r.w,c:clean(r.c,v=>v===1||v===true),n:clean(r.n,v=>typeof v==='string'&&v.length<=120),t:clean(r.t,v=>typeof v==='string'&&v.length<=40)};
+  if(!confirm('Aktuellen Fortschritt durch das Backup ersetzen?'))return;
+  localStorage.setItem(KEY,JSON.stringify(next));S=next;hdr();go(cur);document.getElementById('backupStatus').textContent='Backup wiederhergestellt.';
+ }catch(e){say('Import fehlgeschlagen: '+e.message)}finally{file.value=''}};
+ document.getElementById('persistData').onclick=async()=>{try{const ok=await navigator.storage?.persist?.();say(ok?'Dauerhafter Speicher wurde gewährt. Backups bleiben empfohlen.':'Browser gewährt keinen dauerhaften Speicher. Bitte Backups erstellen.')}catch(e){say('Speicherschutz nicht verfügbar.')}};
+}
+
+function renderRules(){
+ view.innerHTML=document.getElementById('rules').innerHTML;backupSetup();
+ view.querySelectorAll('input[data-t]').forEach(i=>{i.value=S.t[i.dataset.t]||''});
+}
+function hdr(){wn.textContent='Woche '+S.w;wp.textContent=ph(S.w).n;wm.disabled=S.w<=1;wpl.disabled=S.w>=12}
+function go(id){
+ if(!TABS.some(t=>t[0]===id))id=DEF[new Date().getDay()];
+ cur=id;
+ tabs.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.id===id)));
+ id==='regeln'?renderRules():renderDay(id);
+}
+tabs.innerHTML=TABS.map(([id,l,s])=>`<button class="tab" role="tab" data-id="${id}" aria-selected="false">${l}<small>${s?`<span class="hw">${s}</span>`:''}&nbsp;</small></button>`).join('');
+tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;if(location.hash==='#'+b.dataset.id)go(b.dataset.id);else location.hash=b.dataset.id});
+window.addEventListener('hashchange',()=>{go(location.hash.slice(1));document.querySelector('.top').scrollIntoView()});
+const shift=n=>{S.w=Math.min(12,Math.max(1,S.w+n));save();hdr();go(cur)};
+wm.addEventListener('click',()=>shift(-1));wpl.addEventListener('click',()=>shift(1));
+
+let AC=null;
+const unlock=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}};
+const beep=()=>{try{if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.value=880;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.start(t);o.stop(t+.7)}catch(e){}};
+const tm=document.getElementById('timer'),tT=document.getElementById('tT'),tL=document.getElementById('tL'),tAdd=document.getElementById('tAdd'),tStop=document.getElementById('tStop');
+let T=null,hideId=0;
+function showT(){clearTimeout(hideId);tm.hidden=false;tm.classList.remove('done');document.body.classList.add('timing');tick()}
+function hideT(){T=null;tm.hidden=true;document.body.classList.remove('timing')}
+function startRest(s,nm){T={m:'r',end:Date.now()+s*1000};tL.textContent='Pause · '+nm;tAdd.hidden=false;showT()}
+function startHold(nm){T={m:'h',st:Date.now()};tL.textContent='Halten · '+nm;tAdd.hidden=true;showT()}
+function tick(){
+ if(!T)return;const now=Date.now();
+ if(T.m==='r'){const left=Math.ceil((T.end-now)/1000);
+  if(left<=0){T.m='d';tT.textContent='Los';tL.textContent='Nächster Satz';tm.classList.add('done');tAdd.hidden=true;beep();hideId=setTimeout(()=>{if(T&&T.m==='d')hideT()},5000);return}
+  tT.textContent=mmss(left);
+ }else if(T.m==='h')tT.textContent=mmss(Math.floor((now-T.st)/1000));
+}
+setInterval(tick,250);
+tAdd.addEventListener('click',()=>{if(T&&T.m==='r'){T.end+=15000;tick()}});
+tStop.addEventListener('click',hideT);
+
+view.addEventListener('click',e=>{
+ const b=e.target.closest('.box,.tick');
+ if(b){unlock();const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));if(on)S.c[b.dataset.k]=1;else delete S.c[b.dataset.k];save();upd();const r=Number(b.dataset.r);if(on&&r>0)startRest(r,b.dataset.nm);return}
+ const sw=e.target.closest('[data-hold]');
+ if(sw){unlock();startHold(sw.dataset.hold);return}
+ if(e.target.closest('#rst')){view.querySelectorAll('[data-k]').forEach(x=>{delete S.c[x.dataset.k];x.setAttribute('aria-pressed','false')});save();upd()}
+});
+view.addEventListener('input',e=>{
+ const i=e.target,v=i.value.trim();
+ if(i.dataset.n){if(v)S.n[i.dataset.n]=i.value.slice(0,120);else delete S.n[i.dataset.n];save()}
+ else if(i.dataset.t){if(v)S.t[i.dataset.t]=i.value.slice(0,40);else delete S.t[i.dataset.t];save()}
+});
+
+hdr();
+go(location.hash.slice(1));
+}
+</script>
+<script>if("serviceWorker" in navigator && location.protocol!=="file:"){navigator.serviceWorker.register("./sw.js").catch(console.warn);}</script>
+</body>
+</html>
